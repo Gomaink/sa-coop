@@ -101,6 +101,7 @@ public:
         auto *buttons = new QHBoxLayout;
 
         startButton = new QPushButton("Start server");
+        startButton->setObjectName("primaryAction");
         stopButton = new QPushButton("Stop server");
 
         startButton->setMinimumHeight(40);

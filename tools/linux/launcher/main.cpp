@@ -1,6 +1,7 @@
 #include "NativeServerPanel.h"
 #include <QTabWidget>
 #include <QApplication>
+#include "Theme.h"
 #include <QCloseEvent>
 #include <QDir>
 #include <QFileDialog>
@@ -27,21 +28,22 @@ public:
         : tools(QDir(toolsDirectory).absolutePath())
     {
         setWindowTitle("SA:COOP — Linux Launcher");
-        resize(800, 640);
+        resize(920, 720);
+        setMinimumSize(720, 600);
 
         auto *layout = new QVBoxLayout(this);
         layout->setContentsMargins(24, 24, 24, 24);
         layout->setSpacing(16);
 
         auto *heading = new QLabel("SA:COOP");
-        heading->setStyleSheet(
-            "font-size: 32px; font-weight: 700;"
-        );
+        heading->setObjectName("brandTitle");
 
         layout->addWidget(heading);
-        layout->addWidget(
-            new QLabel("Linux Launcher · v0.7.0 alpha")
+        auto *subtitle = new QLabel(
+            "Linux Launcher · v0.8.0 dev"
         );
+        subtitle->setObjectName("brandSubtitle");
+        layout->addWidget(subtitle);
 
         auto *tabs = new QTabWidget;
         auto *gamePage = new QWidget;
@@ -143,9 +145,7 @@ public:
 
         auto *play = new QPushButton("Launch game");
         play->setMinimumHeight(48);
-        play->setStyleSheet(
-            "font-size: 15px; font-weight: 600;"
-        );
+        play->setObjectName("primaryAction");
 
         controlLayout->addWidget(play);
         gameLayout->addWidget(controls);
@@ -622,6 +622,7 @@ private:
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+    Theme::apply(app);
 
     QApplication::setOrganizationName("SACoopLinux");
     QApplication::setApplicationName("Launcher");
