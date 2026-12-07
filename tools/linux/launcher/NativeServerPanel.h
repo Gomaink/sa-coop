@@ -33,7 +33,7 @@ public:
         auto *layout = new QVBoxLayout(this);
 
         layout->addWidget(new QLabel(
-            "Host a native Linux server without Wine."
+            QCoreApplication::translate("LauncherText", "Host a native Linux server without Wine.")
         ));
 
         fields = new QWidget;
@@ -48,7 +48,7 @@ public:
 
         executable = addPath(
             form,
-            "Server executable",
+            QCoreApplication::translate("LauncherText", "Server executable"),
             qEnvironmentVariableIsSet("APPIMAGE")
                 ? QDir(QCoreApplication::applicationDirPath()).filePath("coop-server")
                 : settings.value("server/executable", defaultBinary).toString(),
@@ -57,7 +57,7 @@ public:
 
         data = addPath(
             form,
-            "Data directory",
+            QCoreApplication::translate("LauncherText", "Data directory"),
             settings.value(
                 "server/data",
                 QStandardPaths::writableLocation(
@@ -74,7 +74,7 @@ public:
         host = new QLineEdit(
             settings.value("server/host").toString()
         );
-        host->setPlaceholderText("Optional host nickname");
+        host->setPlaceholderText(QCoreApplication::translate("LauncherText", "Optional host nickname"));
 
         password = new QLineEdit;
         password->setEchoMode(QLineEdit::Password);
@@ -83,16 +83,16 @@ public:
         port->setRange(1024, 65535);
         port->setValue(settings.value("server/port", 7788).toInt());
 
-        form->addRow("Server name", name);
-        form->addRow("UDP port", port);
-        form->addRow("Host nickname", host);
-        form->addRow("Password", password);
+        form->addRow(QCoreApplication::translate("LauncherText", "Server name"), name);
+        form->addRow(QCoreApplication::translate("LauncherText", "UDP port"), port);
+        form->addRow(QCoreApplication::translate("LauncherText", "Host nickname"), host);
+        form->addRow(QCoreApplication::translate("LauncherText", "Password"), password);
 
         layout->addWidget(fields);
 
         auto *notice = new QLabel(
-            "Two players. Internet discovery disabled. "
-            "The server may accept connections from your local network."
+            QCoreApplication::translate("LauncherText", "Two players. Internet discovery disabled. "
+            "The server may accept connections from your local network.")
         );
 
         notice->setWordWrap(true);
@@ -100,9 +100,9 @@ public:
 
         auto *buttons = new QHBoxLayout;
 
-        startButton = new QPushButton("Start server");
+        startButton = new QPushButton(QCoreApplication::translate("LauncherText", "Start server"));
         startButton->setObjectName("primaryAction");
-        stopButton = new QPushButton("Stop server");
+        stopButton = new QPushButton(QCoreApplication::translate("LauncherText", "Stop server"));
 
         startButton->setMinimumHeight(40);
         stopButton->setMinimumHeight(40);
@@ -112,7 +112,7 @@ public:
         buttons->addWidget(stopButton);
         layout->addLayout(buttons);
 
-        status = new QLabel("Server stopped");
+        status = new QLabel(QCoreApplication::translate("LauncherText", "Server stopped"));
         status->setWordWrap(true);
         layout->addWidget(status);
 
@@ -120,7 +120,7 @@ public:
         output->setReadOnly(true);
         output->setMaximumBlockCount(5000);
         output->setPlaceholderText(
-            "Native server output will appear here."
+            QCoreApplication::translate("LauncherText", "Native server output will appear here.")
         );
 
         layout->addWidget(output, 1);
@@ -147,7 +147,7 @@ public:
         connect(&process, &QProcess::started,
             this, [this] {
                 status->setText(
-                    QString("Server process running. Join 127.0.0.1:%1 in F9.")
+                    QString(QCoreApplication::translate("LauncherText", "Server process running. Join 127.0.0.1:%1 in F9."))
                         .arg(port->value())
                 );
             });
@@ -160,8 +160,8 @@ public:
 
                 status->setText(
                     result == QProcess::NormalExit
-                        ? QString("Server stopped — exit code %1").arg(code)
-                        : QString("Server process crashed")
+                        ? QString(QCoreApplication::translate("LauncherText", "Server stopped — exit code %1")).arg(code)
+                        : QString(QCoreApplication::translate("LauncherText", "Server process crashed"))
                 );
             });
 
@@ -172,7 +172,7 @@ public:
                 if (error == QProcess::FailedToStart) {
                     stopTimer.stop();
                     lock.reset();
-                    status->setText("Failed to start native server");
+                    status->setText(QCoreApplication::translate("LauncherText", "Failed to start native server"));
                 }
             });
 
@@ -182,7 +182,7 @@ public:
             this, [this] {
                 if (running()) {
                     status->setText(
-                        "Server is still shutting down. Check its console."
+                        QCoreApplication::translate("LauncherText", "Server is still shutting down. Check its console.")
                     );
                     stopButton->setEnabled(true);
                 }
@@ -236,7 +236,7 @@ private:
     )
     {
         auto *field = new QLineEdit(initial);
-        auto *browse = new QPushButton("Browse");
+        auto *browse = new QPushButton(QCoreApplication::translate("LauncherText", "Browse"));
         auto *row = new QHBoxLayout;
 
         row->addWidget(field, 1);
@@ -250,11 +250,11 @@ private:
 
                 if (directory) {
                     selected = QFileDialog::getExistingDirectory(
-                        this, "Select data directory", field->text()
+                        this, QCoreApplication::translate("LauncherText", "Select data directory"), field->text()
                     );
                 } else {
                     selected = QFileDialog::getOpenFileName(
-                        this, "Select native server", field->text()
+                        this, QCoreApplication::translate("LauncherText", "Select native server"), field->text()
                     );
                 }
 
@@ -279,7 +279,7 @@ private:
         lock.reset();
 
         QMessageBox::warning(
-            this, "Native server", message
+            this, QCoreApplication::translate("LauncherText", "Native server"), message
         );
     }
 
@@ -302,7 +302,7 @@ private:
         const QFileInfo binary(executable->text().trimmed());
 
         if (!binary.isFile() || !binary.isExecutable()) {
-            fail("Select a valid native server executable.");
+            fail(QCoreApplication::translate("LauncherText", "Select a valid native server executable."));
             return;
         }
 
@@ -314,7 +314,7 @@ private:
             || !validIniValue(serverName)
             || !validIniValue(hostName)
             || !validIniValue(secret)) {
-            fail("Invalid server configuration.");
+            fail(QCoreApplication::translate("LauncherText", "Invalid server configuration."));
             return;
         }
 
@@ -322,7 +322,7 @@ private:
 
         if (requestedData.isEmpty()
             || !QDir().mkpath(requestedData)) {
-            fail("Could not create the server data directory.");
+            fail(QCoreApplication::translate("LauncherText", "Could not create the server data directory."));
             return;
         }
 
@@ -330,7 +330,7 @@ private:
             QFileInfo(requestedData).canonicalFilePath();
 
         if (dataPath.isEmpty()) {
-            fail("Invalid server data directory.");
+            fail(QCoreApplication::translate("LauncherText", "Invalid server data directory."));
             return;
         }
 
@@ -343,7 +343,7 @@ private:
         lock->setStaleLockTime(0);
 
         if (!lock->tryLock(0)) {
-            fail("Another launcher is using this data directory.");
+            fail(QCoreApplication::translate("LauncherText", "Another launcher is using this data directory."));
             return;
         }
 
@@ -351,7 +351,7 @@ private:
             directory.filePath("launcher-server.ini");
 
         if (QFileInfo(configPath).isSymLink()) {
-            fail("Unsafe server configuration path.");
+            fail(QCoreApplication::translate("LauncherText", "Unsafe server configuration path."));
             return;
         }
 
@@ -380,21 +380,21 @@ private:
             QFileDevice::ReadOwner | QFileDevice::WriteOwner
         )) {
             config.cancelWriting();
-            fail("Could not secure server configuration permissions.");
+            fail(QCoreApplication::translate("LauncherText", "Could not secure server configuration permissions."));
             return;
         }
 
         const QByteArray bytes = contents.toUtf8();
 
         if (config.write(bytes) != bytes.size() || !config.commit()) {
-            fail("Could not save server configuration.");
+            fail(QCoreApplication::translate("LauncherText", "Could not save server configuration."));
             return;
         }
 
         saveSettings();
 
         output->clear();
-        status->setText("Starting native server...");
+        status->setText(QCoreApplication::translate("LauncherText", "Starting native server..."));
 
         process.setWorkingDirectory(dataPath);
         process.setProgram(binary.absoluteFilePath());
@@ -413,7 +413,7 @@ private:
         if (process.state() != QProcess::Running)
             return;
 
-        status->setText("Stopping native server...");
+        status->setText(QCoreApplication::translate("LauncherText", "Stopping native server..."));
         stopButton->setEnabled(false);
 
         process.terminate();

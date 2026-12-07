@@ -1,13 +1,13 @@
 cmake_minimum_required(VERSION 3.20)
 
-project(SACoopLinuxLauncher VERSION 0.7.0 LANGUAGES CXX)
+project(SACoopLinuxLauncher VERSION 0.8.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt6 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 REQUIRED COMPONENTS Widgets LinguistTools)
 
-add_executable(sa-coop-launcher main.cpp)
+add_executable(sa-coop-launcher main.cpp NativeServerPanel.h Theme.h)
 
 target_link_libraries(sa-coop-launcher PRIVATE Qt6::Widgets)
 
@@ -43,4 +43,10 @@ install(
 install(
     FILES sa-coop-launcher.desktop
     DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
+)
+
+
+qt_add_translations(sa-coop-launcher
+    TS_FILES translations/launcher_pt_BR.ts
+    RESOURCE_PREFIX "/i18n"
 )

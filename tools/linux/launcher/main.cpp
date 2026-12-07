@@ -1,6 +1,10 @@
 #include "NativeServerPanel.h"
 #include <QTabWidget>
 #include <QApplication>
+#include <QComboBox>
+#include <QLocale>
+#include <QLibraryInfo>
+#include <QTranslator>
 #include "Theme.h"
 #include <QCloseEvent>
 #include <QDir>
@@ -27,23 +31,59 @@ public:
     explicit Launcher(const QString &toolsDirectory)
         : tools(QDir(toolsDirectory).absolutePath())
     {
-        setWindowTitle("SA:COOP — Linux Launcher");
-        resize(920, 720);
+        setWindowTitle(QCoreApplication::translate("LauncherText", "SA:COOP — Linux Launcher"));
+        resize(920, 680);
         setMinimumSize(720, 600);
 
         auto *layout = new QVBoxLayout(this);
-        layout->setContentsMargins(24, 24, 24, 24);
-        layout->setSpacing(16);
+        layout->setContentsMargins(22, 18, 22, 18);
+        layout->setSpacing(10);
 
         auto *heading = new QLabel("SA:COOP");
         heading->setObjectName("brandTitle");
 
         layout->addWidget(heading);
         auto *subtitle = new QLabel(
-            "Linux Launcher · v0.8.0 dev"
+            QCoreApplication::translate("LauncherText", "Linux Launcher · v0.8.0 dev")
         );
         subtitle->setObjectName("brandSubtitle");
-        layout->addWidget(subtitle);
+
+
+        auto *languageRow = new QHBoxLayout;
+        auto *languageLabel = new QLabel(QCoreApplication::translate("LauncherText", "Language"));
+        auto *language = new QComboBox;
+
+        language->addItem(QCoreApplication::translate("LauncherText", "System default"), "system");
+        language->addItem("English", "en");
+        language->addItem("Português (Brasil)", "pt_BR");
+
+        const int selected = language->findData(
+            settings.value("ui/language", "system")
+        );
+
+        language->setCurrentIndex(qMax(0, selected));
+
+        languageRow->addWidget(subtitle);
+        languageRow->addStretch();
+        languageRow->addWidget(languageLabel);
+        languageRow->addWidget(language);
+
+        layout->addLayout(languageRow);
+
+        connect(language, &QComboBox::currentIndexChanged,
+            this, [this, language](int index) {
+                settings.setValue(
+                    "ui/language", language->itemData(index)
+                );
+                settings.sync();
+
+                QMessageBox::information(
+                    this,
+                    QCoreApplication::translate("LauncherText", "Language changed"),
+                    QCoreApplication::translate("LauncherText", "Restart the launcher to apply the new language.")
+                );
+            });
+
 
         auto *tabs = new QTabWidget;
         auto *gamePage = new QWidget;
@@ -51,8 +91,8 @@ public:
 
         serverPanel = new NativeServerPanel(settings);
 
-        tabs->addTab(gamePage, "Game");
-        tabs->addTab(serverPanel, "Native Server");
+        tabs->addTab(gamePage, QCoreApplication::translate("LauncherText", "Game"));
+        tabs->addTab(serverPanel, QCoreApplication::translate("LauncherText", "Native Server"));
 
         layout->addWidget(tabs, 1);
 
@@ -60,18 +100,18 @@ public:
         auto *controlLayout = new QVBoxLayout(controls);
         controlLayout->setContentsMargins(0, 0, 0, 0);
 
-        auto *configuration = new QGroupBox("Configuration");
+        auto *configuration = new QGroupBox(QCoreApplication::translate("LauncherText", "Configuration"));
         auto *form = new QFormLayout(configuration);
 
         game = addDirectoryField(
             form,
-            "Game directory",
+            QCoreApplication::translate("LauncherText", "Game directory"),
             settings.value("game").toString()
         );
 
         prefix = addDirectoryField(
             form,
-            "Wine prefix",
+            QCoreApplication::translate("LauncherText", "Wine prefix"),
             settings.value("prefix").toString()
         );
 
@@ -79,21 +119,21 @@ public:
 
         auto *actions = new QHBoxLayout;
 
-        auto *diagnose = new QPushButton("Diagnostics");
-        auto *verify = new QPushButton("Verify installation");
+        auto *diagnose = new QPushButton(QCoreApplication::translate("LauncherText", "Diagnostics"));
+        auto *verify = new QPushButton(QCoreApplication::translate("LauncherText", "Verify installation"));
 
         actions->addWidget(diagnose);
         actions->addWidget(verify);
 
         controlLayout->addLayout(actions);
 
-        auto *management = new QGroupBox("Mod management");
+        auto *management = new QGroupBox(QCoreApplication::translate("LauncherText", "Mod management"));
         auto *managementLayout = new QHBoxLayout(management);
 
-        auto *installButton = new QPushButton("Install");
-        auto *updateButton = new QPushButton("Update");
-        auto *uninstallButton = new QPushButton("Uninstall");
-        auto *restoreButton = new QPushButton("Restore");
+        auto *installButton = new QPushButton(QCoreApplication::translate("LauncherText", "Install"));
+        auto *updateButton = new QPushButton(QCoreApplication::translate("LauncherText", "Update"));
+        auto *uninstallButton = new QPushButton(QCoreApplication::translate("LauncherText", "Uninstall"));
+        auto *restoreButton = new QPushButton(QCoreApplication::translate("LauncherText", "Restore"));
 
         managementLayout->addWidget(installButton);
         managementLayout->addWidget(updateButton);
@@ -125,9 +165,9 @@ public:
                     return;
 
                 maintenance(
-                    "Uninstall SA:COOP",
-                    "The mod and its player data will be moved "
-                    "into a local backup. GTA files are preserved.",
+                    QCoreApplication::translate("LauncherText", "Uninstall SA:COOP"),
+                    QCoreApplication::translate("LauncherText", "The mod and its player data will be moved "
+                    "into a local backup. GTA files are preserved."),
                     {
                         script("uninstall.py"),
                         "--game", game->text()
@@ -143,21 +183,22 @@ public:
             [this] { restoreBackup(); }
         );
 
-        auto *play = new QPushButton("Launch game");
+        auto *play = new QPushButton(QCoreApplication::translate("LauncherText", "Launch game"));
         play->setMinimumHeight(48);
         play->setObjectName("primaryAction");
 
         controlLayout->addWidget(play);
         gameLayout->addWidget(controls);
 
-        status = new QLabel("Ready");
+        status = new QLabel(QCoreApplication::translate("LauncherText", "Ready"));
         gameLayout->addWidget(status);
 
         output = new QPlainTextEdit;
         output->setReadOnly(true);
+        output->setMinimumHeight(140);
         output->setMaximumBlockCount(5000);
         output->setPlaceholderText(
-            "Diagnostics and game output will appear here."
+            QCoreApplication::translate("LauncherText", "Diagnostics and game output will appear here.")
         );
 
         gameLayout->addWidget(output, 1);
@@ -191,10 +232,10 @@ public:
                 controls->setEnabled(true);
 
                 if (result == QProcess::CrashExit) {
-                    status->setText("Process crashed");
+                    status->setText(QCoreApplication::translate("LauncherText", "Process crashed"));
                 } else {
                     status->setText(
-                        QString("Process finished — exit code %1")
+                        QString(QCoreApplication::translate("LauncherText", "Process finished — exit code %1"))
                             .arg(code)
                     );
                 }
@@ -208,7 +249,7 @@ public:
             [this](QProcess::ProcessError error) {
                 if (error == QProcess::FailedToStart) {
                     controls->setEnabled(true);
-                    status->setText("Failed to start process");
+                    status->setText(QCoreApplication::translate("LauncherText", "Failed to start process"));
                     output->appendPlainText(
                         process.errorString()
                     );
@@ -276,8 +317,8 @@ protected:
         if (serverPanel->running()) {
             QMessageBox::information(
                 this,
-                "Native server running",
-                "Stop the native server before closing the launcher."
+                QCoreApplication::translate("LauncherText", "Native server running"),
+                QCoreApplication::translate("LauncherText", "Stop the native server before closing the launcher.")
             );
 
             event->ignore();
@@ -289,8 +330,8 @@ protected:
         if (process.state() != QProcess::NotRunning) {
             QMessageBox::information(
                 this,
-                "Process running",
-                "Close the game or wait for the operation to finish."
+                QCoreApplication::translate("LauncherText", "Process running"),
+                QCoreApplication::translate("LauncherText", "Close the game or wait for the operation to finish.")
             );
 
             event->ignore();
@@ -326,7 +367,7 @@ private:
     )
     {
         auto *field = new QLineEdit(initial);
-        auto *browse = new QPushButton("Browse");
+        auto *browse = new QPushButton(QCoreApplication::translate("LauncherText", "Browse"));
 
         auto *row = new QHBoxLayout;
         row->addWidget(field, 1);
@@ -342,7 +383,7 @@ private:
                 QString selected =
                     QFileDialog::getExistingDirectory(
                         this,
-                        "Select directory",
+                        QCoreApplication::translate("LauncherText", "Select directory"),
                         field->text().isEmpty()
                             ? QDir::homePath()
                             : field->text()
@@ -368,16 +409,16 @@ private:
         dialog.setIcon(QMessageBox::Question);
         dialog.setText(description);
         dialog.setInformativeText(
-            "Close GTA and its multiplayer server before continuing."
+            QCoreApplication::translate("LauncherText", "Close GTA and its multiplayer server before continuing.")
         );
 
         auto *preview = dialog.addButton(
-            "Preview",
+            QCoreApplication::translate("LauncherText", "Preview"),
             QMessageBox::ActionRole
         );
 
         auto *apply = dialog.addButton(
-            "Apply",
+            QCoreApplication::translate("LauncherText", "Apply"),
             QMessageBox::AcceptRole
         );
 
@@ -389,8 +430,8 @@ private:
         if (dialog.clickedButton() == apply) {
             auto answer = QMessageBox::warning(
                 this,
-                "Confirm operation",
-                "Apply this operation to the selected game directory?",
+                QCoreApplication::translate("LauncherText", "Confirm operation"),
+                QCoreApplication::translate("LauncherText", "Apply this operation to the selected game directory?"),
                 QMessageBox::Yes | QMessageBox::No,
                 QMessageBox::No
             );
@@ -415,12 +456,12 @@ private:
 
         const QString archive = QFileDialog::getOpenFileName(
             this,
-            "Select SA:COOP release archive",
+            QCoreApplication::translate("LauncherText", "Select SA:COOP release archive"),
             settings.value(
                 "archiveDirectory",
                 QDir::homePath()
             ).toString(),
-            "ZIP archives (*.zip)"
+            QCoreApplication::translate("LauncherText", "ZIP archives (*.zip)")
         );
 
         if (archive.isEmpty())
@@ -440,9 +481,9 @@ private:
         if (!updating) {
             const auto answer = QMessageBox::question(
                 this,
-                "Existing ASI loader",
-                "Does this GTA installation already have "
-                "a working ASI loader?",
+                QCoreApplication::translate("LauncherText", "Existing ASI loader"),
+                QCoreApplication::translate("LauncherText", "Does this GTA installation already have "
+                "a working ASI loader?"),
                 QMessageBox::Yes | QMessageBox::No,
                 QMessageBox::No
             );
@@ -454,10 +495,10 @@ private:
         }
 
         maintenance(
-            updating ? "Update SA:COOP" : "Install SA:COOP",
+            updating ? QCoreApplication::translate("LauncherText", "Update SA:COOP") : QCoreApplication::translate("LauncherText", "Install SA:COOP"),
             updating
-                ? "Update the managed installation and create a backup."
-                : "Install SA:COOP while preserving the existing ASI loader.",
+                ? QCoreApplication::translate("LauncherText", "Update the managed installation and create a backup.")
+                : QCoreApplication::translate("LauncherText", "Install SA:COOP while preserving the existing ASI loader."),
             arguments
         );
     }
@@ -474,8 +515,8 @@ private:
         if (QFileInfo(backups.absolutePath()).isSymLink()) {
             QMessageBox::warning(
                 this,
-                "Backups",
-                "Unsafe backup directory."
+                QCoreApplication::translate("LauncherText", "Backups"),
+                QCoreApplication::translate("LauncherText", "Unsafe backup directory.")
             );
             return;
         }
@@ -515,8 +556,8 @@ private:
         if (validBackups.isEmpty()) {
             QMessageBox::information(
                 this,
-                "Backups",
-                "No restorable backups found."
+                QCoreApplication::translate("LauncherText", "Backups"),
+                QCoreApplication::translate("LauncherText", "No restorable backups found.")
             );
             return;
         }
@@ -525,8 +566,8 @@ private:
 
         const QString selected = QInputDialog::getItem(
             this,
-            "Restore backup",
-            "Select a backup:",
+            QCoreApplication::translate("LauncherText", "Restore backup"),
+            QCoreApplication::translate("LauncherText", "Select a backup:"),
             validBackups,
             0,
             false,
@@ -537,9 +578,9 @@ private:
             return;
 
         maintenance(
-            "Restore SA:COOP",
-            "Restore the selected backup. "
-            "Remove the active installation first.",
+            QCoreApplication::translate("LauncherText", "Restore SA:COOP"),
+            QCoreApplication::translate("LauncherText", "Restore the selected backup. "
+            "Remove the active installation first."),
             {
                 script("uninstall.py"),
                 "--game", game->text(),
@@ -563,8 +604,8 @@ private:
         ) {
             QMessageBox::warning(
                 this,
-                "Invalid directory",
-                "Select a valid game directory."
+                QCoreApplication::translate("LauncherText", "Invalid directory"),
+                QCoreApplication::translate("LauncherText", "Select a valid game directory.")
             );
 
             return false;
@@ -576,8 +617,8 @@ private:
         ) {
             QMessageBox::warning(
                 this,
-                "Wine prefix required",
-                "Select or enter a Wine prefix directory."
+                QCoreApplication::translate("LauncherText", "Wine prefix required"),
+                QCoreApplication::translate("LauncherText", "Select or enter a Wine prefix directory.")
             );
 
             return false;
@@ -598,7 +639,7 @@ private:
 
         output->clear();
         controls->setEnabled(false);
-        status->setText("Process running...");
+        status->setText(QCoreApplication::translate("LauncherText", "Process running..."));
 
         auto environment = QProcessEnvironment::systemEnvironment();
 
@@ -627,11 +668,34 @@ int main(int argc, char *argv[])
     QApplication::setOrganizationName("SACoopLinux");
     QApplication::setApplicationName("Launcher");
 
+    QSettings localeSettings;
+    QString locale = localeSettings.value(
+        "ui/language", "system"
+    ).toString();
+
+    if (locale == "system")
+        locale = QLocale::system().name();
+
+    QTranslator qtTranslator;
+    QTranslator launcherTranslator;
+
+    if (locale == "pt_BR") {
+        if (qtTranslator.load(
+            "qtbase_pt_BR",
+            QLibraryInfo::path(QLibraryInfo::TranslationsPath)
+        ))
+            app.installTranslator(&qtTranslator);
+
+        if (launcherTranslator.load(":/i18n/launcher_pt_BR.qm"))
+            app.installTranslator(&launcherTranslator);
+    }
+
+
     if (app.arguments().size() > 2) {
         QMessageBox::critical(
             nullptr,
-            "Invalid arguments",
-            "Usage: sa-coop-launcher [tools-directory]"
+            QCoreApplication::translate("LauncherText", "Invalid arguments"),
+            QCoreApplication::translate("LauncherText", "Usage: sa-coop-launcher [tools-directory]")
         );
 
         return 1;
@@ -655,7 +719,7 @@ int main(int argc, char *argv[])
         if (!QFileInfo(QDir(tools).filePath(name)).isFile()) {
             QMessageBox::critical(
                 nullptr,
-                "Missing component",
+                QCoreApplication::translate("LauncherText", "Missing component"),
                 name
             );
 

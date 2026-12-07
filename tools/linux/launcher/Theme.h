@@ -14,7 +14,7 @@ inline void apply(QApplication &app)
 QWidget {
     background-color: #000000;
     color: #E1E1E1;
-    font-size: 13px;
+    font-size: 14px;
 }
 
 QLabel {
@@ -23,7 +23,7 @@ QLabel {
 
 QLabel#brandTitle {
     color: #ACCBF1;
-    font-size: 38px;
+    font-size: 44px;
     font-weight: 800;
 }
 
@@ -33,10 +33,10 @@ QLabel#brandSubtitle {
 }
 
 QGroupBox {
-    border: 1px solid #25313D;
+    border: 1px solid #202A34;
     border-radius: 2px;
-    margin-top: 20px;
-    padding: 18px 12px 12px 12px;
+    margin-top: 16px;
+    padding: 10px 12px 12px 12px;
     font-weight: 600;
     color: #ACCBF1;
 }
@@ -49,7 +49,7 @@ QGroupBox::title {
 }
 
 QTabWidget::pane {
-    border: 1px solid #25313D;
+    border: 1px solid #202A34;
     background: #000000;
 }
 
@@ -58,7 +58,7 @@ QTabBar::tab {
     color: #8795A4;
     border: none;
     border-bottom: 3px solid transparent;
-    padding: 12px 24px;
+    padding: 9px 20px;
     font-weight: 700;
 }
 
@@ -78,7 +78,7 @@ QPushButton {
     border: 1px solid #334353;
     border-radius: 2px;
     min-height: 22px;
-    padding: 9px 16px;
+    padding: 6px 14px;
     font-weight: 600;
 }
 
@@ -126,7 +126,8 @@ QLineEdit, QSpinBox, QComboBox {
     color: #E1E1E1;
     border: 1px solid #334353;
     border-radius: 2px;
-    padding: 8px;
+    padding: 4px 10px;
+    min-height: 22px;
     selection-background-color: #ACCBF1;
     selection-color: #000000;
 }
@@ -138,7 +139,7 @@ QLineEdit:focus, QSpinBox:focus, QComboBox:focus {
 QPlainTextEdit {
     background: #050709;
     color: #ACCBF1;
-    border: 1px solid #25313D;
+    border: 1px solid #202A34;
     padding: 8px;
     font-family: monospace;
     font-size: 12px;
