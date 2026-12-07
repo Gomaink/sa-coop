@@ -31,6 +31,8 @@ public:
         : QWidget(parent), settings(settings)
     {
         auto *layout = new QVBoxLayout(this);
+        layout->setContentsMargins(16, 16, 16, 16);
+        layout->setSpacing(12);
 
         layout->addWidget(new QLabel(
             QCoreApplication::translate("LauncherText", "Host a native Linux server without Wine.")
@@ -38,6 +40,11 @@ public:
 
         fields = new QWidget;
         auto *form = new QFormLayout(fields);
+        form->setContentsMargins(0, 0, 0, 0);
+        form->setVerticalSpacing(12);
+        form->setHorizontalSpacing(16);
+        form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 
         QString defaultBinary = QDir(
             QCoreApplication::applicationDirPath()
@@ -88,6 +95,11 @@ public:
         form->addRow(QCoreApplication::translate("LauncherText", "Host nickname"), host);
         form->addRow(QCoreApplication::translate("LauncherText", "Password"), password);
 
+        for (auto *field : {name, host, password})
+            field->setMinimumHeight(36);
+
+        port->setMinimumHeight(36);
+
         layout->addWidget(fields);
 
         auto *notice = new QLabel(
@@ -99,6 +111,7 @@ public:
         layout->addWidget(notice);
 
         auto *buttons = new QHBoxLayout;
+        buttons->setSpacing(10);
 
         startButton = new QPushButton(QCoreApplication::translate("LauncherText", "Start server"));
         startButton->setObjectName("primaryAction");
@@ -237,7 +250,13 @@ private:
     {
         auto *field = new QLineEdit(initial);
         auto *browse = new QPushButton(QCoreApplication::translate("LauncherText", "Browse"));
+        field->setMinimumHeight(36);
+        browse->setMinimumHeight(36);
+        browse->setMinimumWidth(100);
+
         auto *row = new QHBoxLayout;
+        row->setContentsMargins(0, 0, 0, 0);
+        row->setSpacing(10);
 
         row->addWidget(field, 1);
         row->addWidget(browse);

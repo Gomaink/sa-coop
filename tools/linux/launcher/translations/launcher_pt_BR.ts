@@ -366,5 +366,9 @@
             <source>ZIP archives (*.zip)</source>
             <translation>Arquivos ZIP (*.zip)</translation>
         </message>
+        <message>
+            <source>Use launcher language in the game</source>
+            <translation>Usar o idioma do launcher no jogo</translation>
+        </message>
     </context>
 </TS>

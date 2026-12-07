@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-if [[ $# -ne 2 ]]; then
-    echo "Usage: $0 <game-directory> <wine-prefix>"
+if [[ $# -lt 2 || $# -gt 3 ]]; then
+    echo "Usage: $0 <game-directory> <wine-prefix> [ru|en|pt-BR]"
     exit 1
 fi
 
@@ -20,6 +20,10 @@ for file in gta_sa.exe coop.asi vorbisFile.dll coop/coop-server.exe; do
         exit 1
     fi
 done
+
+if [[ $# -eq 3 ]]; then
+    python3 "$(dirname -- "${BASH_SOURCE[0]}")/game_language.py"         "$GAME_DIR" "$3"
+fi
 
 export WINEPREFIX="$PREFIX"
 export WINEDLLOVERRIDES="vorbisfile=n,b"

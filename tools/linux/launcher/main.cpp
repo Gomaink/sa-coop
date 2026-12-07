@@ -1,7 +1,9 @@
+#include "MenuIdentity.h"
 #include <QSizePolicy>
 #include "NativeServerPanel.h"
 #include <QTabWidget>
 #include <QApplication>
+#include <QCheckBox>
 #include <QComboBox>
 #include <QLocale>
 #include <QLibraryInfo>
@@ -54,6 +56,7 @@ public:
         auto *language = new QComboBox;
 
         language->addItem(QCoreApplication::translate("LauncherText", "System default"), "system");
+        language->addItem("Русский", "ru_RU");
         language->addItem("English", "en");
         language->addItem("Português (Brasil)", "pt_BR");
 
@@ -139,6 +142,25 @@ public:
 
 
         controlLayout->addWidget(configuration);
+
+        auto *syncLanguage = new QCheckBox(
+            QCoreApplication::translate(
+                "LauncherText",
+                "Use launcher language in the game"
+            )
+        );
+
+        syncLanguage->setChecked(
+            settings.value("game/syncLanguage", false).toBool()
+        );
+
+        controlLayout->addWidget(syncLanguage);
+
+        connect(syncLanguage, &QCheckBox::toggled,
+            this, [this](bool enabled) {
+                settings.setValue("game/syncLanguage", enabled);
+                settings.sync();
+            });
 
         auto *actions = new QHBoxLayout;
 
@@ -338,11 +360,20 @@ public:
                 if (!validatePaths(true))
                     return;
 
-                execute("bash", {
+                QStringList arguments{
                     script("run.sh"),
                     game->text(),
                     prefix->text()
-                });
+                };
+
+                if (settings.value(
+                    "game/syncLanguage", false
+                ).toBool()) {
+                    arguments << QCoreApplication::instance()
+                        ->property("saGameLanguage").toString();
+                }
+
+                execute("bash", arguments);
             }
         );
     }
@@ -722,14 +753,17 @@ int main(int argc, char *argv[])
     QTranslator qtTranslator;
     QTranslator launcherTranslator;
 
-    if (locale == "pt_BR") {
+    if (locale == "ru" || locale.startsWith("ru_"))
+        locale = "ru_RU";
+
+    if (locale == "pt_BR" || locale == "ru_RU") {
         if (qtTranslator.load(
-            "qtbase_pt_BR",
+            locale == "ru_RU" ? "qtbase_ru" : "qtbase_pt_BR",
             QLibraryInfo::path(QLibraryInfo::TranslationsPath)
         ))
             app.installTranslator(&qtTranslator);
 
-        if (launcherTranslator.load(":/i18n/launcher_pt_BR.qm"))
+        if (launcherTranslator.load(QStringLiteral(":/i18n/launcher_%1.qm").arg(locale)))
             app.installTranslator(&launcherTranslator);
     }
 
@@ -753,6 +787,7 @@ int main(int argc, char *argv[])
 
     for (const QString &name : {
         QString("run.sh"),
+        QString("game_language.py"),
         QString("doctor.py"),
         QString("verify.py"),
         QString("install.py"),
@@ -770,7 +805,14 @@ int main(int argc, char *argv[])
         }
     }
 
+    app.setProperty(
+        "saGameLanguage",
+        QString(locale == "pt_BR" ? "pt-BR" :
+                locale == "ru_RU" ? "ru" : "en")
+    );
+
     Launcher launcher(tools);
+    MenuIdentity::apply(launcher);
     launcher.show();
 
     return app.exec();

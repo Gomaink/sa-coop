@@ -32,6 +32,7 @@ install(
 install(
     PROGRAMS
         ../run.sh
+        ../game_language.py
         ../install.py
         ../verify.py
         ../update.py
@@ -48,5 +49,20 @@ install(
 
 qt_add_translations(sa-coop-launcher
     TS_FILES translations/launcher_pt_BR.ts
+        translations/launcher_ru_RU.ts
     RESOURCE_PREFIX "/i18n"
+)
+
+
+qt_add_resources(
+    sa-coop-launcher "sa_coop_brand"
+    PREFIX "/brand"
+    BASE "${CMAKE_CURRENT_SOURCE_DIR}/fonts"
+    FILES fonts/UnifrakturCook-Bold.ttf
+)
+
+install(
+    FILES fonts/OFL.txt
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/licenses/sa-coop"
+    RENAME UnifrakturCook-OFL.txt
 )
