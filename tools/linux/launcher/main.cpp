@@ -1,3 +1,4 @@
+#include <QSizePolicy>
 #include "NativeServerPanel.h"
 #include <QTabWidget>
 #include <QApplication>
@@ -32,8 +33,7 @@ public:
         : tools(QDir(toolsDirectory).absolutePath())
     {
         setWindowTitle(QCoreApplication::translate("LauncherText", "SA:COOP — Linux Launcher"));
-        resize(920, 680);
-        setMinimumSize(720, 600);
+        resize(920, 740);
 
         auto *layout = new QVBoxLayout(this);
         layout->setContentsMargins(22, 18, 22, 18);
@@ -88,6 +88,8 @@ public:
         auto *tabs = new QTabWidget;
         auto *gamePage = new QWidget;
         auto *gameLayout = new QVBoxLayout(gamePage);
+        gameLayout->setContentsMargins(16, 16, 16, 16);
+        gameLayout->setSpacing(12);
 
         serverPanel = new NativeServerPanel(settings);
 
@@ -99,9 +101,29 @@ public:
         controls = new QWidget;
         auto *controlLayout = new QVBoxLayout(controls);
         controlLayout->setContentsMargins(0, 0, 0, 0);
+        controlLayout->setSpacing(16);
+        controls->setSizePolicy(
+            QSizePolicy::Preferred, QSizePolicy::Fixed
+        );
 
-        auto *configuration = new QGroupBox(QCoreApplication::translate("LauncherText", "Configuration"));
-        auto *form = new QFormLayout(configuration);
+        auto *configuration = new QWidget;
+        auto *configurationSection = new QVBoxLayout(configuration);
+        configurationSection->setContentsMargins(0, 0, 0, 0);
+        configurationSection->setSpacing(12);
+
+        auto *configurationTitle = new QLabel(QCoreApplication::translate("LauncherText", "Configuration"));
+        configurationTitle->setStyleSheet(
+            "color: #ACCBF1; font-weight: 600; font-size: 14px;"
+        );
+
+        configurationSection->addWidget(configurationTitle);
+        auto *form = new QFormLayout;
+        form->setContentsMargins(0, 0, 0, 0);
+        form->setVerticalSpacing(12);
+        form->setHorizontalSpacing(16);
+        form->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+        form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+        configurationSection->addLayout(form);
 
         game = addDirectoryField(
             form,
@@ -115,6 +137,7 @@ public:
             settings.value("prefix").toString()
         );
 
+
         controlLayout->addWidget(configuration);
 
         auto *actions = new QHBoxLayout;
@@ -127,8 +150,21 @@ public:
 
         controlLayout->addLayout(actions);
 
-        auto *management = new QGroupBox(QCoreApplication::translate("LauncherText", "Mod management"));
-        auto *managementLayout = new QHBoxLayout(management);
+        auto *management = new QWidget;
+        auto *managementSection = new QVBoxLayout(management);
+        managementSection->setContentsMargins(0, 0, 0, 0);
+        managementSection->setSpacing(12);
+
+        auto *managementTitle = new QLabel(QCoreApplication::translate("LauncherText", "Mod management"));
+        managementTitle->setStyleSheet(
+            "color: #ACCBF1; font-weight: 600; font-size: 14px;"
+        );
+
+        managementSection->addWidget(managementTitle);
+        auto *managementLayout = new QHBoxLayout;
+        managementLayout->setContentsMargins(0, 0, 0, 0);
+        managementLayout->setSpacing(10);
+        managementSection->addLayout(managementLayout);
 
         auto *installButton = new QPushButton(QCoreApplication::translate("LauncherText", "Install"));
         auto *updateButton = new QPushButton(QCoreApplication::translate("LauncherText", "Update"));
@@ -369,7 +405,14 @@ private:
         auto *field = new QLineEdit(initial);
         auto *browse = new QPushButton(QCoreApplication::translate("LauncherText", "Browse"));
 
+        field->setMinimumHeight(36);
+        browse->setMinimumHeight(36);
+        browse->setMinimumWidth(100);
+
         auto *row = new QHBoxLayout;
+        row->setContentsMargins(0, 0, 0, 0);
+        row->setSpacing(10);
+
         row->addWidget(field, 1);
         row->addWidget(browse);
 
