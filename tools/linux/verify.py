@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from cli_i18n import tr
+
 import argparse
 import json
 import sys
@@ -10,7 +12,7 @@ from install import sha256
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Verify SA:COOP Linux installation"
+        description=tr('Verify SA:COOP Linux installation')
     )
 
     parser.add_argument("--game", required=True)
@@ -25,7 +27,7 @@ def main():
         )
 
         if manifest["schema_version"] != 1:
-            raise RuntimeError("Unsupported manifest version")
+            raise RuntimeError(tr('Unsupported manifest version'))
 
         entries = list(manifest["files"])
 
@@ -43,30 +45,30 @@ def main():
             target = (game / entry["path"]).resolve()
 
             if not target.is_relative_to(game):
-                print(f"UNSAFE: {entry['path']}")
+                print(tr('UNSAFE: {0}', entry['path']))
                 errors += 1
                 continue
 
             if not target.is_file():
-                print(f"MISSING: {entry['path']}")
+                print(tr('MISSING: {0}', entry['path']))
                 errors += 1
                 continue
 
             if sha256(target) != entry["sha256"]:
-                print(f"MODIFIED: {entry['path']}")
+                print(tr('MODIFIED: {0}', entry['path']))
                 errors += 1
 
-        print(f"Files checked: {len(entries)}")
-        print(f"Integrity failures: {errors}")
+        print(tr('Files checked: {0}', len(entries)))
+        print(tr('Integrity failures: {0}', errors))
 
         if errors:
             return 1
 
-        print("Installation integrity verified.")
+        print(tr('Installation integrity verified.'))
         return 0
 
     except (OSError, ValueError, KeyError, RuntimeError) as error:
-        print(f"Error: {error}", file=sys.stderr)
+        print(tr('Error: {0}', error), file=sys.stderr)
         return 1
 
 

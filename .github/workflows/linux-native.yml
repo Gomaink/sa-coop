@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - feat/linux-support
+      - feat/launcher-redesign
     tags:
       - "linux-v*"
   pull_request:
@@ -61,7 +62,7 @@ jobs:
           DESTDIR="$PWD/staging" cmake --install build/launcher
           test -x staging/usr/bin/sa-coop-launcher
 
-          for script in run.sh install.py update.py uninstall.py verify.py doctor.py; do
+          for script in run.sh install.py update.py uninstall.py verify.py doctor.py game_language.py cli_i18n.py; do
             test -f "staging/usr/share/sa-coop-linux/$script"
           done
 
@@ -95,6 +96,6 @@ jobs:
           trap "docker rm $container >/dev/null" EXIT
           mkdir -p distribution
           docker cp "$container:/out/." distribution/
-          test -s distribution/SA-COOP-Linux-0.7.0-alpha.1-x86_64.AppImage
+          test -s distribution/SA-COOP-Linux-0.8.0-alpha.1-x86_64.AppImage
           sha256sum distribution/*.AppImage
           ls -lh distribution/

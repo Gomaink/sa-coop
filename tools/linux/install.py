@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from cli_i18n import tr
+
 import argparse
 import hashlib
 import json
@@ -55,14 +57,14 @@ def create_manifest(game, archive, staging):
     target = staging / "coop" / ".sa-coop-linux.json"
 
     if target.exists():
-        raise RuntimeError("Package contains a reserved manifest")
+        raise RuntimeError(tr('Package contains a reserved manifest'))
 
     target.write_text(
         json.dumps(manifest, indent=2) + "\n",
         encoding="utf-8",
     )
 
-    print(f"Manifest created: {len(files)} files")
+    print(tr('Manifest created: {0} files', len(files)))
 
 
 def install(args):
@@ -75,7 +77,7 @@ def install(args):
         "vorbisFile.dll",
     ):
         if not (game / name).is_file():
-            raise RuntimeError(f"Missing game file: {name}")
+            raise RuntimeError(tr('Missing game file: {0}', name))
 
     existing_names = {
         item.name.casefold(): item
@@ -86,17 +88,17 @@ def install(args):
         target = game / name
         if name.casefold() in existing_names:
             raise RuntimeError(
-                f"Existing installation detected: {target}"
+                tr('Existing installation detected: {0}', target)
             )
 
     if not args.existing_loader:
         raise RuntimeError(
-            "Confirm a working ASI loader with --existing-loader"
+            tr('Confirm a working ASI loader with --existing-loader')
         )
 
-    print(f"Game: {game}")
-    print(f"Archive: {archive}")
-    print("ASI loader: preserve existing vorbisFile.dll")
+    print(tr('Game: {0}', game))
+    print(tr('Archive: {0}', archive))
+    print(tr('ASI loader: preserve existing vorbisFile.dll'))
 
     with zipfile.ZipFile(archive) as package:
         selected = []
@@ -108,10 +110,10 @@ def install(args):
             path = PurePosixPath(name)
 
             if path.is_absolute() or ".." in path.parts:
-                raise RuntimeError(f"Unsafe archive path: {name}")
+                raise RuntimeError(tr('Unsafe archive path: {0}', name))
 
             if "\\" in name or ":" in name:
-                raise RuntimeError(f"Unsafe archive path: {name}")
+                raise RuntimeError(tr('Unsafe archive path: {0}', name))
 
             if not (
                 name == "coop.asi"
@@ -126,7 +128,7 @@ def install(args):
 
             if name != canonical:
                 raise RuntimeError(
-                    f"Noncanonical archive path: {name}"
+                    tr('Noncanonical archive path: {0}', name)
                 )
 
             folded = path.as_posix().casefold()
@@ -137,7 +139,7 @@ def install(args):
                 or folded.startswith(reserved + "/")
             ):
                 raise RuntimeError(
-                    f"Reserved manifest path: {name}"
+                    tr('Reserved manifest path: {0}', name)
                 )
 
             for index in range(1, len(path.parts) + 1):
@@ -154,7 +156,7 @@ def install(args):
 
                 if key in nodes and nodes[key] != value:
                     raise RuntimeError(
-                        f"Archive path conflict: {spelling}"
+                        tr('Archive path conflict: {0}', spelling)
                     )
 
                 nodes[key] = value
@@ -162,12 +164,12 @@ def install(args):
             mode = entry.external_attr >> 16
 
             if stat.S_ISLNK(mode):
-                raise RuntimeError(f"Symbolic link rejected: {name}")
+                raise RuntimeError(tr('Symbolic link rejected: {0}', name))
 
             key = str(path).casefold()
 
             if key in seen:
-                raise RuntimeError(f"Duplicate archive entry: {name}")
+                raise RuntimeError(tr('Duplicate archive entry: {0}', name))
 
             seen.add(key)
             selected.append(entry)
@@ -184,19 +186,19 @@ def install(args):
         }
 
         if not required.issubset(files):
-            raise RuntimeError("Incomplete SA:COOP package")
+            raise RuntimeError(tr('Incomplete SA:COOP package'))
 
         size = sum(entry.file_size for entry in selected)
 
-        print(f"Archive entries: {len(selected)}")
-        print(f"Install size: {size / 1024**2:.1f} MiB")
+        print(tr('Archive entries: {0}', len(selected)))
+        print(tr('Install size: {0:.1f} MiB', size / 1024 ** 2))
 
         if not args.apply:
-            print("Dry run successful. No files modified.")
+            print(tr('Dry run successful. No files modified.'))
             return
 
         if shutil.disk_usage(game).free < size:
-            raise RuntimeError("Insufficient disk space")
+            raise RuntimeError(tr('Insufficient disk space'))
 
         with tempfile.TemporaryDirectory(
             prefix=".sa-coop-install-",
@@ -217,7 +219,7 @@ def install(args):
 
                     if target.exists() or target.is_symlink():
                         raise RuntimeError(
-                            f"Destination already exists: {target}"
+                            tr('Destination already exists: {0}', target)
                         )
 
                     (staging / name).rename(target)
@@ -228,13 +230,13 @@ def install(args):
                     target.rename(staging / target.name)
                 raise
 
-    print("SA:COOP installed successfully.")
-    print("Existing ASI loader preserved.")
+    print(tr('SA:COOP installed successfully.'))
+    print(tr('Existing ASI loader preserved.'))
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="SA:COOP Linux installer"
+        description=tr('SA:COOP Linux installer')
     )
 
     parser.add_argument("--game", required=True)
@@ -245,7 +247,7 @@ def main():
     try:
         install(parser.parse_args())
     except (OSError, RuntimeError, zipfile.BadZipFile) as error:
-        print(f"Error: {error}", file=sys.stderr)
+        print(tr('Error: {0}', error), file=sys.stderr)
         return 1
 
     return 0

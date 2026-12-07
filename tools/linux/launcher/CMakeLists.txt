@@ -33,6 +33,7 @@ install(
     PROGRAMS
         ../run.sh
         ../game_language.py
+        ../cli_i18n.py
         ../install.py
         ../verify.py
         ../update.py

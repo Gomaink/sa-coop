@@ -1,3 +1,4 @@
+#include <QIcon>
 #include "MenuIdentity.h"
 #include <QSizePolicy>
 #include "NativeServerPanel.h"
@@ -727,6 +728,12 @@ private:
             environment.remove("APPDIR");
         }
 
+        environment.insert(
+            "SACOOP_UI_LANGUAGE",
+            QCoreApplication::instance()
+                ->property("saGameLanguage").toString()
+        );
+
         process.setProcessEnvironment(environment);
         process.setProgram(program);
         process.setArguments(arguments);
@@ -737,6 +744,15 @@ private:
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
+
+    const QString iconPath = QDir(
+        QCoreApplication::applicationDirPath()
+    ).filePath(
+        "../share/icons/hicolor/256x256/apps/sa-coop-launcher.png"
+    );
+
+    if (QFileInfo(iconPath).isFile())
+        app.setWindowIcon(QIcon(iconPath));
     Theme::apply(app);
 
     QApplication::setOrganizationName("SACoopLinux");
@@ -788,6 +804,7 @@ int main(int argc, char *argv[])
     for (const QString &name : {
         QString("run.sh"),
         QString("game_language.py"),
+        QString("cli_i18n.py"),
         QString("doctor.py"),
         QString("verify.py"),
         QString("install.py"),

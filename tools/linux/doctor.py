@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from cli_i18n import tr
+
 import argparse
 import platform
 import shutil
@@ -32,9 +34,9 @@ class Doctor:
             return path
 
         if required:
-            self.fail(f"{name} not found")
+            self.fail(tr('{0} not found', name))
         else:
-            self.warn(f"{name} not found")
+            self.warn(tr('{0} not found', name))
 
         return None
 
@@ -42,24 +44,24 @@ class Doctor:
         if path.is_file():
             self.ok(str(path))
         else:
-            self.fail(f"Missing file: {path}")
+            self.fail(tr('Missing file: {0}', path))
 
     def summary(self):
         print()
-        print(f"Errors: {self.errors}")
-        print(f"Warnings: {self.warnings}")
+        print(tr('Errors: {0}', self.errors))
+        print(tr('Warnings: {0}', self.warnings))
 
         if self.errors:
-            print("Environment requires attention.")
+            print(tr('Environment requires attention.'))
             return 1
 
-        print("Basic environment checks passed.")
+        print(tr('Basic environment checks passed.'))
         return 0
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="SA:COOP Linux environment diagnostic"
+        description=tr('SA:COOP Linux environment diagnostic')
     )
 
     parser.add_argument("--game", required=True)
@@ -69,17 +71,17 @@ def main():
     args = parser.parse_args()
     doctor = Doctor()
 
-    print("=== SYSTEM ===")
+    print(tr('=== SYSTEM ==='))
 
-    doctor.ok(f"OS: {platform.system()}")
-    doctor.ok(f"Architecture: {platform.machine()}")
-    doctor.ok(f"Kernel: {platform.release()}")
+    doctor.ok(tr('OS: {0}', platform.system()))
+    doctor.ok(tr('Architecture: {0}', platform.machine()))
+    doctor.ok(tr('Kernel: {0}', platform.release()))
     doctor.ok(f"Python: {platform.python_version()}")
 
     if platform.system() != "Linux":
-        doctor.fail("This tool targets Linux")
+        doctor.fail(tr('This tool targets Linux'))
 
-    print("\n=== DEPENDENCIES ===")
+    print(tr('\n=== DEPENDENCIES ==='))
 
     wine = doctor.command("wine")
     doctor.command("bash")
@@ -99,14 +101,14 @@ def main():
             doctor.ok(result.stdout.strip())
 
         except (OSError, subprocess.SubprocessError):
-            doctor.fail("Unable to query Wine version")
+            doctor.fail(tr('Unable to query Wine version'))
 
-    print("\n=== GAME ===")
+    print(tr('\n=== GAME ==='))
 
     game = Path(args.game).expanduser().resolve()
 
     if not game.is_dir():
-        doctor.fail(f"Game directory not found: {game}")
+        doctor.fail(tr('Game directory not found: {0}', game))
         return doctor.summary()
 
     doctor.check_file(game / "gta_sa.exe")
@@ -114,10 +116,10 @@ def main():
     doctor.check_file(game / "vorbisFile.dll")
 
     free = shutil.disk_usage(game).free
-    doctor.ok(f"Available storage: {free / 1024**3:.2f} GiB")
+    doctor.ok(tr('Available storage: {0:.2f} GiB', free / 1024 ** 3))
 
     if free < 2 * 1024**3:
-        doctor.warn("Less than 2 GiB of available storage")
+        doctor.warn(tr('Less than 2 GiB of available storage'))
 
     print("\n=== SA:COOP ===")
 
@@ -128,26 +130,26 @@ def main():
         manifest = game / "coop/.sa-coop-linux.json"
 
         if manifest.is_file():
-            doctor.ok("Managed Linux installation detected")
+            doctor.ok(tr('Managed Linux installation detected'))
         else:
-            doctor.warn("Installation manifest not found")
+            doctor.warn(tr('Installation manifest not found'))
     else:
         if (game / "coop.asi").exists():
-            doctor.warn("Existing SA:COOP installation detected")
+            doctor.warn(tr('Existing SA:COOP installation detected'))
         else:
-            doctor.ok("SA:COOP not installed")
+            doctor.ok(tr('SA:COOP not installed'))
 
-    print("\n=== WINE PREFIX ===")
+    print(tr('\n=== WINE PREFIX ==='))
 
     if args.prefix:
         prefix = Path(args.prefix).expanduser().resolve()
 
         if (prefix / "system.reg").is_file():
-            doctor.ok(f"Initialized prefix: {prefix}")
+            doctor.ok(tr('Initialized prefix: {0}', prefix))
         else:
-            doctor.warn(f"Prefix not initialized: {prefix}")
+            doctor.warn(tr('Prefix not initialized: {0}', prefix))
     else:
-        doctor.warn("No explicit Wine prefix provided")
+        doctor.warn(tr('No explicit Wine prefix provided'))
 
     return doctor.summary()
 

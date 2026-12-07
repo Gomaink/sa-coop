@@ -10,12 +10,16 @@ RUN apt-get update \
         ninja-build \
         libcurl4-openssl-dev \
         libssl-dev \
-        qt6-base-dev qt6-tools-dev qt6-l10n-tools qt6-translations-l10n \
+        qt6-base-dev \
+        qt6-tools-dev \
+        qt6-l10n-tools \
+        qt6-translations-l10n \
         qt6-wayland \
         ca-certificates \
         curl \
         file \
         binutils \
+        librsvg2-bin \
         desktop-file-utils \
         patchelf \
     && rm -rf /var/lib/apt/lists/*
@@ -66,8 +70,12 @@ COPY tools/linux/package/sa-coop-launcher.svg /packager/
 
 ENV APPIMAGE_EXTRACT_AND_RUN=1
 ENV QMAKE=/usr/bin/qmake6
+ENV EXTRA_PLATFORM_PLUGINS="libqwayland-egl.so;libqwayland-generic.so"
+ENV EXTRA_QT_MODULES=waylandcompositor
 ENV ARCH=x86_64
-ENV LDAI_OUTPUT=/out/SA-COOP-Linux-0.7.0-alpha.1-x86_64.AppImage
+ENV LDAI_OUTPUT=/out/SA-COOP-Linux-0.8.0-alpha.1-x86_64.AppImage
+
+RUN rsvg-convert -w 256 -h 256 -o sa-coop-launcher.png sa-coop-launcher.svg
 
 RUN rm -f /AppDir/usr/share/applications/sa-coop-launcher.desktop \
     && ./linuxdeploy-x86_64.AppImage \
@@ -75,10 +83,13 @@ RUN rm -f /AppDir/usr/share/applications/sa-coop-launcher.desktop \
         --executable /AppDir/usr/bin/sa-coop-launcher \
         --executable /AppDir/usr/bin/coop-server \
         --desktop-file sa-coop-launcher.desktop \
-        --icon-file sa-coop-launcher.svg \
+        --icon-file sa-coop-launcher.png \
         --plugin qt \
         --output appimage
 
 RUN test -s "$LDAI_OUTPUT"
 
 CMD ["/bin/true"]
+
+RUN test -e /AppDir/.DirIcon
+RUN find /AppDir -name libqwayland-generic.so | grep -q .

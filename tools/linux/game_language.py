@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from cli_i18n import tr
+
 import json
 import os
 import stat
@@ -10,24 +12,24 @@ from pathlib import Path
 
 def synchronize(game, language):
     if language not in {"ru", "en", "pt-BR"}:
-        raise RuntimeError("Unsupported language")
+        raise RuntimeError(tr('Unsupported language'))
 
     if os.environ.get("SACOOP_CONFIG"):
-        raise RuntimeError("Custom SACOOP_CONFIG is active")
+        raise RuntimeError(tr('Custom SACOOP_CONFIG is active'))
 
     coop = game / "coop"
     config = coop / "coop.ini"
     manifest = coop / ".sa-coop-linux.json"
 
     if coop.is_symlink() or config.is_symlink():
-        raise RuntimeError("Unsafe configuration path")
+        raise RuntimeError(tr('Unsafe configuration path'))
 
     if not config.exists():
-        print("Language sync: start the game once to generate coop.ini.")
+        print(tr('Language sync: start the game once to generate coop.ini.'))
         return
 
     if not config.is_file():
-        raise RuntimeError("Invalid configuration file")
+        raise RuntimeError(tr('Invalid configuration file'))
 
     if manifest.is_symlink():
         raise RuntimeError("Unsafe manifest path")
@@ -39,7 +41,7 @@ def synchronize(game, language):
             item["path"].casefold() == "coop/coop.ini"
             for item in data["files"]
         ):
-            raise RuntimeError("Configuration is a managed package file")
+            raise RuntimeError(tr('Configuration is a managed package file'))
 
     original = config.read_bytes()
     text = original.decode("utf-8-sig")
@@ -97,7 +99,7 @@ def synchronize(game, language):
     )
 
     if result == original:
-        print(f"Game language already synchronized: {language}")
+        print(tr('Game language already synchronized: {0}', language))
         return
 
     fd, temporary = tempfile.mkstemp(
@@ -121,12 +123,12 @@ def synchronize(game, language):
     finally:
         Path(temporary).unlink(missing_ok=True)
 
-    print(f"Game language synchronized: {language}")
+    print(tr('Game language synchronized: {0}', language))
 
 
 if __name__ == "__main__":
     try:
         synchronize(Path(sys.argv[1]).resolve(), sys.argv[2])
     except (OSError, ValueError, RuntimeError, KeyError) as error:
-        print(f"Language sync error: {error}", file=sys.stderr)
+        print(tr('Language sync error: {0}', error), file=sys.stderr)
         sys.exit(1)

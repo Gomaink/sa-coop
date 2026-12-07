@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from cli_i18n import tr
+
 import argparse
 import json
 import sys
@@ -19,23 +21,23 @@ def validate_installation(root):
         target = root / name
 
         if not target.exists() or target.is_symlink():
-            raise RuntimeError(f"Invalid installation item: {target}")
+            raise RuntimeError(tr('Invalid installation item: {0}', target))
 
     manifest = root / "coop" / ".sa-coop-linux.json"
 
     if manifest.is_symlink() or not manifest.is_file():
-        raise RuntimeError("Managed installation manifest not found")
+        raise RuntimeError(tr('Managed installation manifest not found'))
 
     data = json.loads(manifest.read_text(encoding="utf-8"))
 
     if data.get("schema_version") != 1:
-        raise RuntimeError("Unsupported manifest schema")
+        raise RuntimeError(tr('Unsupported manifest schema'))
 
 
 def move_installation(source, destination):
     for name in ITEMS:
         if exists(destination / name):
-            raise RuntimeError(f"Destination already exists: {name}")
+            raise RuntimeError(tr('Destination already exists: {0}', name))
 
     moved = []
 
@@ -52,7 +54,7 @@ def move_installation(source, destination):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Reversible SA:COOP uninstaller"
+        description=tr('Reversible SA:COOP uninstaller')
     )
 
     parser.add_argument("--game", required=True)
@@ -65,51 +67,51 @@ def main():
         game = Path(args.game).expanduser().resolve(strict=True)
 
         if not (game / "gta_sa.exe").is_file():
-            raise RuntimeError("GTA executable not found")
+            raise RuntimeError(tr('GTA executable not found'))
 
         backups = game / ".sa-coop-backups"
 
         if backups.is_symlink():
-            raise RuntimeError("Unsafe backup directory")
+            raise RuntimeError(tr('Unsafe backup directory'))
 
         if args.restore:
             name = args.restore
 
             if Path(name).name != name or not name.startswith("backup-"):
-                raise RuntimeError("Invalid backup name")
+                raise RuntimeError(tr('Invalid backup name'))
 
             source = backups / name
 
             if source.is_symlink() or not source.is_dir():
-                raise RuntimeError("Backup not found")
+                raise RuntimeError(tr('Backup not found'))
 
             validate_installation(source)
 
             for item in ITEMS:
                 if exists(game / item):
                     raise RuntimeError(
-                        f"Restore destination already exists: {item}"
+                        tr('Restore destination already exists: {0}', item)
                     )
 
-            print(f"Restore from: {source}")
+            print(tr('Restore from: {0}', source))
 
             if not args.apply:
-                print("Dry run successful. No files modified.")
+                print(tr('Dry run successful. No files modified.'))
                 return 0
 
             move_installation(source, game)
-            print("SA:COOP restored successfully.")
+            print(tr('SA:COOP restored successfully.'))
             return 0
 
         validate_installation(game)
 
-        print(f"Game: {game}")
-        print("Will move coop.asi and coop/ into a backup.")
-        print("Game files and ASI loader will be preserved.")
-        print("Profiles, saves and settings will remain in backup.")
+        print(tr('Game: {0}', game))
+        print(tr('Will move coop.asi and coop/ into a backup.'))
+        print(tr('Game files and ASI loader will be preserved.'))
+        print(tr('Profiles, saves and settings will remain in backup.'))
 
         if not args.apply:
-            print("Dry run successful. No files modified.")
+            print(tr('Dry run successful. No files modified.'))
             return 0
 
         backups.mkdir(exist_ok=True)
@@ -121,13 +123,13 @@ def main():
 
         move_installation(game, backup)
 
-        print("SA:COOP uninstalled successfully.")
-        print(f"Backup: {backup}")
-        print(f"Backup ID: {backup.name}")
+        print(tr('SA:COOP uninstalled successfully.'))
+        print(tr('Backup: {0}', backup))
+        print(tr('Backup ID: {0}', backup.name))
         return 0
 
     except (OSError, RuntimeError, ValueError) as error:
-        print(f"Error: {error}", file=sys.stderr)
+        print(tr('Error: {0}', error), file=sys.stderr)
         return 1
 
 

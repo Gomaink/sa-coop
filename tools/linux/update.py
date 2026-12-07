@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 
+from cli_i18n import tr
+
 import argparse
 import json
 import shutil
@@ -55,12 +57,12 @@ def read_manifest(root):
                 or name.startswith("coop/")
             )
         ):
-            raise RuntimeError(f"Unsafe manifest path: {name}")
+            raise RuntimeError(tr('Unsafe manifest path: {0}', name))
 
         key = name.casefold()
 
         if key in seen:
-            raise RuntimeError(f"Duplicate manifest path: {name}")
+            raise RuntimeError(tr('Duplicate manifest path: {0}', name))
 
         seen.add(key)
 
@@ -78,13 +80,13 @@ def collect_user_files(game, manifest):
 
     for path in sorted((game / "coop").rglob("*")):
         if path.is_symlink():
-            raise RuntimeError(f"Symbolic link rejected: {path}")
+            raise RuntimeError(tr('Symbolic link rejected: {0}', path))
 
         if path.is_dir():
             continue
 
         if not path.is_file():
-            raise RuntimeError(f"Unsupported file: {path}")
+            raise RuntimeError(tr('Unsupported file: {0}', path))
 
         relative = path.relative_to(game).as_posix()
 
@@ -105,7 +107,7 @@ def preserve_user_files(game, staging, files):
 
         if name.casefold() in occupied:
             raise RuntimeError(
-                f"User file conflicts with new package: {name}"
+                tr('User file conflicts with new package: {0}', name)
             )
 
         for parent in target.parents:
@@ -118,7 +120,7 @@ def preserve_user_files(game, staging, files):
             if existing is not None and (
                 existing != parent or not existing.is_dir()
             ):
-                raise RuntimeError(f"Path conflict: {parent}")
+                raise RuntimeError(tr('Path conflict: {0}', parent))
 
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(game / name, target)
@@ -151,7 +153,7 @@ def update(args):
 
     manifest = read_manifest(game)
 
-    print("Checking current installation...", flush=True)
+    print(tr('Checking current installation...'), flush=True)
     verify(game)
 
     digest = sha256(archive)
@@ -161,20 +163,19 @@ def update(args):
         and not args.allow_same_package
     ):
         raise RuntimeError(
-            "Package already installed. "
-            "Use --allow-same-package for reinstall tests."
+            tr('Package already installed. Use --allow-same-package for reinstall tests.')
         )
 
     user_files = collect_user_files(game, manifest)
 
-    print(f"Current package: {manifest['archive']['name']}")
-    print(f"New package: {archive.name}")
-    print(f"User files to preserve: {len(user_files)}")
+    print(tr('Current package: {0}', manifest['archive']['name']))
+    print(tr('New package: {0}', archive.name))
+    print(tr('User files to preserve: {0}', len(user_files)))
 
     backups = game / ".sa-coop-backups"
 
     if backups.is_symlink():
-        raise RuntimeError("Unsafe backup directory")
+        raise RuntimeError(tr('Unsafe backup directory'))
 
     with tempfile.TemporaryDirectory(
         prefix=".sa-coop-update-",
@@ -193,12 +194,12 @@ def update(args):
         ))
 
         if not args.apply:
-            print("Dry run successful. Installation unchanged.")
+            print(tr('Dry run successful. Installation unchanged.'))
             return
 
         preserve_user_files(game, staging, user_files)
 
-        print("Checking staged installation...", flush=True)
+        print(tr('Checking staged installation...'), flush=True)
         verify(staging)
 
         backups.mkdir(exist_ok=True)
@@ -214,19 +215,19 @@ def update(args):
             move_installation(staging, game)
 
         except Exception:
-            print("Activation failed. Restoring previous version...")
+            print(tr('Activation failed. Restoring previous version...'))
 
             move_installation(backup, game)
             raise
 
-        print("SA:COOP updated successfully.")
-        print(f"Preserved user files: {len(user_files)}")
-        print(f"Backup ID: {backup.name}")
+        print(tr('SA:COOP updated successfully.'))
+        print(tr('Preserved user files: {0}', len(user_files)))
+        print(tr('Backup ID: {0}', backup.name))
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="SA:COOP Linux updater"
+        description=tr('SA:COOP Linux updater')
     )
 
     parser.add_argument("--game", required=True)
@@ -246,7 +247,7 @@ def main():
         zipfile.BadZipFile,
         subprocess.CalledProcessError,
     ) as error:
-        print(f"Error: {error}", file=sys.stderr)
+        print(tr('Error: {0}', error), file=sys.stderr)
         return 1
 
     return 0
